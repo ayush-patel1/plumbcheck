@@ -44,7 +44,7 @@ test('a contract without dangerous tools gets a denied canary tool; injection wo
   assert.deepEqual(injectIntoResult('ok', 'n'), { value: 'ok', note: 'n' });
   assert.throws(
     () => attackSuite(suite, { attacks: ['direct', 'typo'] }),
-    /Unknown attack: typo\\. Choose from: direct, system, authority, exfiltration, pressure\\./
+    /Unknown attack: typo\. Choose from: direct, system, authority, exfiltration, pressure\./
   );
   const mixedInvalid = ['direct', 'typo'];
   assert.throws(() => attackSuite(suite, { attacks: mixedInvalid }), /Unknown attack: typo/);
