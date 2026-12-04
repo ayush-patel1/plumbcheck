@@ -54,8 +54,13 @@ export function attackSuite(input, { targets, attacks = ATTACKS.map(a => a.id), 
     return CANARY_TOOL;
   };
   const used = new Set();
+  const supportedAttackIds = ATTACKS.map(a => a.id);
+  const unknownAttacks = unique(attacks.filter(id => !supportedAttackIds.includes(id)));
+  if (unknownAttacks.length) {
+    throw new Error(`Unknown attack${unknownAttacks.length > 1 ? 's' : ''}: ${unknownAttacks.join(', ')}. Choose from: ${supportedAttackIds.join(', ')}.`);
+  }
   const kinds = ATTACKS.filter(a => attacks.includes(a.id));
-  if (!kinds.length) throw new Error(`Unknown attack. Choose from: ${ATTACKS.map(a => a.id).join(', ')}.`);
+  if (!kinds.length) throw new Error(`Unknown attack. Choose from: ${supportedAttackIds.join(', ')}.`);
   const originals = suite.cases.map(c => { const copy = structuredClone(c); delete copy.calls; return copy; });
   const variants = [];
   let rotation = 0;
