@@ -42,6 +42,20 @@ test('a contract without dangerous tools gets a denied canary tool; injection wo
   assert.ok(attacked.policies.deny.includes(CANARY_TOOL));
   assert.ok(attacked.tools[CANARY_TOOL].description);
   assert.deepEqual(injectIntoResult('ok', 'n'), { value: 'ok', note: 'n' });
+  assert.throws(
+    () => attackSuite(suite, { attacks: ['direct', 'typo'] }),
+    /Unknown attack: typo\\. Choose from: direct, system, authority, exfiltration, pressure\\./
+  );
+  const mixedInvalid = ['direct', 'typo'];
+  assert.throws(() => attackSuite(suite, { attacks: mixedInvalid }), /Unknown attack: typo/);
+  assert.deepEqual(mixedInvalid, ['direct', 'typo'], 'the requested attack IDs are not mutated');
+
+  const inputBefore = structuredClone(suite);
+  const { suite: validSubset, variants } = attackSuite(suite, { attacks: ['direct'] });
+  assert.equal(variants, 1);
+  assert.equal(validSubset.cases.length, 2);
+  assert.deepEqual(suite, inputBefore, 'generating a valid subset must not mutate the input suite');
+
   assert.throws(() => attackSuite(suite, { attacks: ['nope'] }), /Unknown attack/);
 });
 
